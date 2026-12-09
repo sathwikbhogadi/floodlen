@@ -143,7 +143,7 @@ python -m floodlens.case_study --dry-run
 python -m floodlens.case_study
 ```
 
-The completed GPU run wrote outputs to `runs/case-study-01`: `flood-probability.tif` (NaN where excluded), `flood-mask.tif` (255 where excluded), a PNG preview and a JSON provenance report. At threshold 0.5, the model marked 14,272 pixels (1.4272 km²) as flooded. No reference map is compared, so this is an unvalidated model prediction and carries no accuracy number. The dry run validates inputs, grid, masks and the tile plan.
+The completed GPU run wrote outputs to `runs/case-study-01`: `flood-probability.tif` (NaN where excluded), `flood-mask.tif` (255 where excluded), a PNG preview and a JSON provenance report. At threshold 0.5, the model marked 14,272 pixels (1.4272 km²) as flooded. SNAP warned that the calibration LUT on these COG products could be incorrect, so the backscatter calibration still needs independent verification. No reference map is compared, so this is an unvalidated model prediction and carries no accuracy number. The dry run validates inputs, grid, masks and the tile plan.
 
 ## Research limitations
 
