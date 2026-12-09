@@ -2,9 +2,13 @@
 
 Flood mapping from real Sentinel radar observations, with infrastructure exposure and road-access analysis planned next.
 
+![FloodLens prediction for the Nepal case study, with predicted flood patches in orange and excluded areas in gray](docs/nepal-flood-preview.png)
+
+*Nepal case study from Sentinel-1 scenes acquired August 24 and September 5, 2026. Orange shows areas classified as flooded in the preview, blue shows the model probability scale, and gray shows areas excluded from the preview. The full-resolution prediction covers 1.43 km² at a threshold of 0.50. Independent optical validation is pending. [Case-study details](docs/case-study.md).*
+
 ## Current status
 
-Working local research pipeline: 6,000 real Kuro Siwo patches downloaded and audited, event-disjoint development splits, trained compact U-Net, prediction exports and review galleries, per-event evaluation, calibrated radar baseline, live local experiment dashboard, and tiled case-study inference that exports georeferenced flood GeoTIFFs from the processed SNAP pair (implemented; the end-to-end run is still outstanding on this machine). Raw Sentinel processing for arbitrary areas/dates, independent test evaluation, and infrastructure analysis are not implemented yet.
+The research pipeline uses 6,000 audited Kuro Siwo patches, event-disjoint development splits, and a compact U-Net. It includes prediction exports, review galleries, per-event evaluation, a radar baseline, and a local experiment dashboard. The Nepal case study ran end to end and produced georeferenced flood GeoTIFFs from the processed SNAP pair. Raw Sentinel processing for arbitrary areas and dates, independent test evaluation, and infrastructure analysis remain open.
 
 ## Setup (PowerShell, Python 3.11+)
 
@@ -143,7 +147,7 @@ python -m floodlens.case_study --dry-run
 python -m floodlens.case_study
 ```
 
-The completed GPU run wrote outputs to `runs/case-study-01`: `flood-probability.tif` (NaN where excluded), `flood-mask.tif` (255 where excluded), a PNG preview and a JSON provenance report. At threshold 0.5, the model marked 14,272 pixels (1.4272 km²) as flooded. SNAP warned that the calibration LUT on these COG products could be incorrect, so the backscatter calibration still needs independent verification. No reference map is compared, so this is an unvalidated model prediction and carries no accuracy number. The dry run validates inputs, grid, masks and the tile plan.
+The completed GPU run wrote `flood-probability.tif` (NaN where excluded), `flood-mask.tif` (255 where excluded), a PNG preview, and a JSON provenance report to `runs/case-study-01`. At threshold 0.50, the model marked 14,272 pixels (1.4272 km²) as flooded. An independent calculation verified that SNAP applied the embedded calibration tables correctly within a sample window. Independent flood-map validation is pending. The dry run checks inputs, grid, masks, and the tile plan.
 
 ## Research limitations
 
