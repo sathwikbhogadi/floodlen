@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FloodLens Â· Research workspace</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#09121b;color:#e8f0f5;font:15px system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:40px 24px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #253443;padding-bottom:24px}h1{font-size:32px;letter-spacing:-1px;margin:0}h1 span{color:#65d8be}h2{font-size:21px;margin:32px 0 16px}p{color:#a4b7c7;line-height:1.6}.badge{color:#65d8be;border:1px solid #2c655c;border-radius:24px;padding:8px 16px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card{background:#101e2b;border:1px solid #253443;padding:22px;border-radius:12px}.label{color:#a4b7c7}.value{font-size:32px;font-weight:650;margin:10px 0}.small{font-size:13px;color:#a4b7c7}table{width:100%;border-collapse:collapse;background:#101e2b}td,th{text-align:left;padding:15px;border-bottom:1px solid #253443}th{color:#a4b7c7;font-weight:500}a{color:#65d8be}.gallery{display:inline-block;padding:16px 20px;background:#101e2b;border:1px solid #253443;border-radius:10px;margin-right:12px;margin-bottom:12px}footer{color:#a4b7c7;margin-top:40px}.error{color:#ffb484}
+</style><main>
+<header><h1>Flood<span>Lens</span></h1><span class="badge">Real satellite data</span></header>
+<p>Flood segmentation research workspace Â· Kuro Siwo / Sentinel-1</p>
+<div id="status" class="small" role="status">Loading experiment resultsâ€¦</div>
+<h2>Data & validation</h2><div id="cards" class="cards"></div>
+<h2>Training experiments</h2><div style="overflow:auto"><table><thead><tr><th>Experiment</th><th>Input</th><th>Completed epochs</th><th>Best-checkpoint val IoU</th><th>Best-checkpoint val F1</th></tr></thead><tbody id="runs"></tbody></table></div>
+<h2>Performance by event Â· first model</h2><div style="overflow:auto"><table><thead><tr><th>Event</th><th>Patches</th><th>U-Net IoU</th><th>Calibrated radar IoU</th></tr></thead><tbody id="events"></tbody></table></div>
+<h2>Inspect predictions</h2><div id="galleries"></div>
+<footer>Development validation only. These results do not establish Himalayan performance, structural damage, road passability, or operational readiness. Prediction galleries are patch comparisons; geographic mapping and infrastructure analysis are still to be implemented.</footer>
+</main><script>
+const pct=x=>x==null?'â€”':(x*100).toFixed(1)+'%';
+const cell=(row,value)=>{const td=document.createElement('td');td.textContent=value;row.append(td)};
+async function update(){try{const response=await fetch('/api/summary');if(!response.ok)throw Error('Could not load results');const d=await response.json();
+const cards=document.querySelector('#cards');cards.replaceChildren();for(const [label,value,detail] of [['Real patches',d.samples?.toLocaleString()??'â€”','Downloaded and audited'],['Event identifiers',d.events,'Training shard 00000'],['Initial model IoU',pct(d.evaluation?.aggregate?.unet?.iou),'All 704 validation patches'],['Radar baseline IoU',pct(d.radar_baseline?.aggregate?.iou),'Thresholds fitted on training data']]){const card=document.createElement('div');card.className='card';for(const [cls,text] of [['label',label],['value',value],['small',detail]]){const el=document.createElement('div');el.className=cls;el.textContent=text;card.append(el)}cards.append(card)}
+const runs=document.querySelector('#runs');runs.replaceChildren();for(const run of d.runs){const row=document.createElement('tr'),last=run.best??run.epochs.reduce((best,e)=>!best||e.val.loss<best.val.loss?e:best,null);for(const value of [run.name,run.transform,`${run.epochs.length} / ${run.planned_epochs??'â€”'}`,pct(last?.val?.iou),pct(last?.val?.f1)])cell(row,value);runs.append(row)}
+const events=document.querySelector('#events');events.replaceChildren();for(const [name,event] of Object.entries(d.evaluation?.events??{})){const row=document.createElement('tr');for(const value of [name,event.patches,pct(event.unet.iou),pct(d.radar_baseline?.validation_events?.[name]?.iou)])cell(row,value);events.append(row)}
+const galleries=document.querySelector('#galleries');galleries.replaceChildren();for(const name of d.galleries){const a=document.createElement('a');a.className='gallery';a.href='/gallery/'+encodeURIComponent(name);a.textContent=name;galleries.append(a)}
+document.querySelector('#status').textContent='Updated '+new Date().toLocaleTimeString()+' Â· refreshes every 10 seconds';
+}catch(e){document.querySelector('#status').textContent=e.message;document.querySelector('#status').className='error'}}update();setInterval(update,10000);
+</script></html>
